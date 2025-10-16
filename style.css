@@ -1,0 +1,766 @@
+:root {
+  /* --- NEW: Google-Inspired Vibrant Color Palette --- */
+  --google-blue: #4285F4;
+  --google-red: #DB4437;
+  --google-yellow: #F4B400;
+  --google-green: #0F9D58;
+  
+  --brand-gradient: linear-gradient(135deg, var(--google-blue) 0%, var(--google-red) 33%, var(--google-yellow) 66%, var(--google-green) 100%);
+  
+  --bg-color-rich-dark: #111827;
+  --bg-color-medium-dark: #1f2937;
+  --bg-color-light-dark: #374151;
+  --bg-color-hover: rgba(255, 255, 255, 0.1);
+
+  --text-color-primary: #f9fafb;
+  --text-color-secondary: #9ca3af;
+  --text-color-disabled: #6b7280;
+
+  --border-color: #4b5563;
+  --shadow-color: rgba(0, 0, 0, 0.4);
+  --shadow-color-vibrant: rgba(66, 133, 244, 0.3);
+
+  --highlight-color: var(--google-yellow);
+
+  --transition-smooth: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+/* --- 1. NATIVE UI HIDING & NEW CONTEXT --- */
+
+/* NEW: Force the video player to be the positioning context for our UI */
+.html5-video-player {
+  position: relative !important;
+}
+
+/* Permanently hide YouTube's native caption window to prevent flicker during initialization */
+.caption-window {
+  display: none !important;
+}
+
+.ytp-subtitles-button {
+  display: none !important;
+}
+
+
+/* --- 2. CUSTOM CAPTION CONTAINER STYLING --- */
+
+/* NEW: Wrapper for both caption containers to handle positioning and flexible stacking */
+.dual-caption-wrapper {
+  position: absolute;
+  bottom: 12%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%; /* Full width for child centering */
+  max-width: 80%;
+  z-index: 60;
+  
+  display: flex;
+  flex-direction: column-reverse; /* Stacks items upwards */
+  align-items: center; /* Center captions horizontally */
+  gap: 1rem; /* Consistent vertical spacing between captions */
+
+  opacity: 0;
+  transition: opacity 0.2s ease-in-out, bottom 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+  pointer-events: none;
+}
+
+.dual-caption-wrapper.visible {
+  opacity: 1;
+}
+
+/* REVISED: Individual containers no longer need absolute positioning */
+.custom-caption-container {
+  width: auto;
+  min-width: 10px; /* Prevent collapse */
+  max-width: 100%; /* Max width relative to the wrapper */
+  height: auto;
+  text-align: center;
+  
+  display: flex;
+  align-items: center;
+}
+
+/* REMOVED: Old position classes are no longer needed */
+/* .custom-caption-container.position-0 ... */
+/* .custom-caption-container.position-1 ... */
+
+
+.caption-line {
+  display: block;
+}
+
+/* Base style for words */
+.custom-caption-container .word {
+  display: inline-block;
+  white-space: pre; /* Preserve spaces between words */
+}
+
+/* NEW: Common container for words with a background */
+.caption-content {
+    position: relative;
+    pointer-events: all;
+    padding: 0.3em 0.6em; /* REDUCED padding */
+    background-color: rgba(17, 24, 39, 0.85);
+    backdrop-filter: blur(4px);
+    box-shadow: 0 2px 8px var(--shadow-color);
+    border-radius: 4px;
+}
+
+/* --- REVISED: KARAOKE HIGHLIGHT STYLES FOR MULTI-LINE SUPPORT --- */
+.karaoke-wrapper {
+  position: relative;
+  font-family: "YouTube Noto", Roboto, Arial, Helvetica, sans-serif;
+  color: var(--text-color-primary);
+  font-size: 2.0rem;
+  line-height: 1.4;
+  white-space: normal; /* CHANGED: Allow text to wrap for long sentences */
+  z-index: 1;
+}
+
+.karaoke-text {
+  position: relative;
+  z-index: 2; /* Text on top */
+}
+
+/* NEW: Active word highlight is now a background fill on the word's span */
+.karaoke-text .karaoke-active-word {
+    color: var(--bg-color-rich-dark);
+    background-color: var(--highlight-color);
+}
+
+
+/* REVISED: Styles for each word span to support the new highlight effect */
+.karaoke-text span {
+  display: inline-block;
+  white-space: pre; /* Preserve single spaces between words */
+  transition: color 0.05s linear, background-color 0.05s linear;
+  padding: 0 0.1em;
+  border-radius: 3px;
+}
+
+/* REMOVED: The old, single-line highlight element is no longer needed */
+.karaoke-highlight {
+  display: none;
+}
+
+/* --- NEW: DISTINCT STYLES FOR NATIVE & LEARNING CONTAINERS --- */
+.native-container .caption-content {
+  background-color: rgba(55, 65, 81, 0.85); /* Lighter grey background */
+  border: none;
+}
+
+.native-container .karaoke-wrapper {
+  color: var(--text-color-primary);
+}
+
+
+.learning-container .caption-content {
+    padding-right: 45px; /* Space for the button */
+    background-color: rgba(20, 30, 60, 0.9); /* Distinct dark navy-blue bg */
+    border: 1px solid rgba(66, 133, 244, 0.5); /* Subtle blue border */
+}
+
+/* New text color for learning container */
+.learning-container .karaoke-wrapper {
+    color: #e0e8ff; /* Light, soft blue text */
+}
+
+/* NEW: TTS word highlighting (distinct from karaoke) */
+.learning-container .tts-highlight {
+    color: var(--google-yellow);
+    font-weight: 600;
+}
+
+
+/* Speaker button for TTS */
+.speaker-button {
+    position: absolute;
+    right: 8px; 
+    top: 50%;
+    transform: translateY(-50%);
+    width: 24px;
+    height: 24px;
+    padding: 5px;
+    border-radius: 50%;
+    border: none;
+    background-color: rgba(255, 255, 255, 0.2);
+    color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: all;
+    transition: var(--transition-smooth);
+    backdrop-filter: blur(4px);
+}
+
+.speaker-button:hover {
+    background-color: var(--google-blue);
+    transform: translateY(-50%) scale(1.1);
+}
+
+.speaker-button:disabled {
+    background-color: rgba(107, 114, 128, 0.2);
+    color: var(--text-color-disabled);
+    cursor: not-allowed;
+    transform: translateY(-50%) scale(1);
+}
+.speaker-button:disabled:hover {
+    background-color: rgba(107, 114, 128, 0.2);
+}
+
+
+.speaker-button svg {
+    fill: currentColor;
+    width: 18px;
+    height: 18px;
+}
+
+
+/* --- 3. VIBRANT CUSTOM BUTTONS STYLING --- */
+#custom-cc-portal-host {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  top: -25%;
+  position: relative;
+  height: max-content;
+}
+
+.translations-button,
+.custom-caption-toggle-button {
+  box-sizing: border-box; /* ADDED: To ensure width/height includes padding */
+  border: none;
+  color: var(--text-color-primary);
+  cursor: pointer;
+  width: 38px;
+  height: 38px;
+  padding: 7px;
+  border-radius: 12px;
+  transition: var(--transition-smooth);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  margin-top: -13px;
+  margin-right: 10px;
+}
+
+.translations-button svg,
+.custom-caption-toggle-button svg {
+  fill: currentColor;
+}
+
+.translations-button {
+  background: var(--bg-color-light-dark);
+}
+
+.translations-button:hover {
+  background-color: var(--google-blue);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px var(--shadow-color-vibrant);
+}
+
+/* NEW: Styles for the disabled translate button */
+.translations-button:disabled,
+.translations-button:disabled:hover {
+  background-color: var(--bg-color-light-dark);
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.custom-caption-toggle-button {
+  background: var(--google-green);
+}
+
+.custom-caption-toggle-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(15, 157, 88, 0.4);
+}
+
+.custom-caption-toggle-button.enabled {
+  background-color: var(--google-red);
+}
+
+.custom-caption-toggle-button.enabled:hover {
+  transform: translateY(-1px) scale(1.05);
+  box-shadow: 0 4px 12px rgba(219, 68, 55, 0.4);
+}
+
+/* --- 4. EYE-CATCHING TRANSLATION MODAL STYLING (RE-SCOPED) --- */
+.modal-overlay {
+  /* UPDATED: Changed from 'fixed' to 'absolute' to contain it within the video player */
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-color: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(5px);
+  /* This z-index is now relative to the video player, ensuring it's on top of all other player elements */
+  z-index: 100; 
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: "YouTube Noto", Roboto, Arial, Helvetica, sans-serif;
+}
+
+.modal-content {
+  background-color: var(--bg-color-medium-dark);
+  padding: 24px;
+  border-radius: 16px;
+  width: 450px;
+  max-width: 90%;
+  box-shadow: 0 10px 25px var(--shadow-color);
+  color: var(--text-color-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  border: 1px solid var(--border-color);
+  overflow: visible;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 16px;
+  border-bottom: 3px solid;
+  border-image-slice: 1;
+  border-image-source: var(--brand-gradient);
+}
+
+.modal-header h2 {
+  margin: 0;
+  font-size: 1.8rem;
+  font-weight: 600;
+}
+
+.modal-close-button {
+  background: none;
+  border: none;
+  color: var(--text-color-secondary);
+  font-size: 2.5rem;
+  cursor: pointer;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.modal-close-button:hover {
+  color: var(--text-color-primary);
+  transform: rotate(90deg);
+}
+
+.modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.source-language-display {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px;
+  border-radius: 8px;
+  background-color: var(--bg-color-rich-dark);
+  font-size: 1.4rem;
+}
+
+.source-language-display span {
+  color: var(--text-color-secondary);
+}
+
+.source-language-display strong {
+  color: var(--text-color-primary);
+  font-weight: 500;
+}
+
+.language-row {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 12px;
+  align-items: center;
+}
+
+.language-row label {
+  font-size: 1.4rem;
+  color: var(--text-color-secondary);
+}
+
+/* --- Premium Searchable Dropdown Styles --- */
+.searchable-dropdown {
+  position: relative;
+  width: 100%;
+}
+
+.dropdown-selected {
+  width: 100%;
+  padding: 10px 14px;
+  background-color: var(--bg-color-rich-dark);
+  border: 1px solid var(--border-color);
+  color: var(--text-color-primary);
+  border-radius: 8px;
+  font-size: 1.4rem;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: var(--transition-smooth);
+}
+
+.dropdown-selected:hover {
+  border-color: var(--google-blue);
+}
+
+.dropdown-caret {
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  display: inline-block;
+  padding: 3px;
+  transform: rotate(45deg);
+  transition: transform 0.3s ease;
+}
+
+.searchable-dropdown[open] .dropdown-caret {
+  transform: rotate(-135deg);
+}
+
+.dropdown-panel {
+  position: absolute;
+  top: 110%;
+  left: 0;
+  width: 100%;
+  background-color: var(--bg-color-light-dark);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  z-index: 1001;
+  box-shadow: 0 4px 12px var(--shadow-color);
+  overflow: hidden;
+}
+
+.dropdown-search {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 14px;
+  background-color: var(--bg-color-rich-dark);
+  border: none;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-color-primary);
+  font-size: 1.4rem;
+}
+
+.dropdown-search:focus {
+  outline: none;
+  border-bottom-color: var(--google-blue);
+  box-shadow: 0 2px 0 0 var(--google-blue) inset;
+}
+
+.dropdown-list {
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+  max-height: 135px; /* UPDATED: Changed from 200px to fix clipping */
+  overflow-y: auto;
+}
+
+.dropdown-list li {
+  padding: 10px 12px;
+  cursor: pointer;
+  font-size: 1.4rem;
+  transition: background-color 0.2s ease;
+  border-radius: 6px;
+}
+
+.dropdown-list li:hover {
+  background-color: var(--google-blue);
+  color: var(--text-color-primary);
+}
+
+/* --- 5. VIBRANT SLIDER TOGGLE STYLES --- */
+.setting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--border-color);
+  padding-top: 20px;
+}
+
+.setting-row label {
+  font-size: 1.4rem;
+  color: var(--text-color-primary);
+}
+
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 50px;
+  height: 28px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-color: var(--bg-color-light-dark);
+  transition: var(--transition-smooincreasth);
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 20px;
+  width: 20px;
+  left: 4px;
+  bottom: 4px;
+  background-color: white;
+  transition: var(--transition-smooth);
+}
+
+input:checked + .slider {
+  background-image: var(--brand-gradient);
+}
+
+input:focus + .slider {
+  box-shadow: 0 0 0 2px var(--bg-color-medium-dark), 0 0 0 4px var(--google-blue);
+}
+
+input:checked + .slider:before {
+  transform: translateX(22px);
+}
+
+.slider.round {
+  border-radius: 28px;
+}
+
+.slider.round:before {
+  border-radius: 50%;
+}
+
+/* --- 6. REVISED: INITIALIZATION FLOW & POPUP STYLES --- */
+.logo-button {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  width: 38px; /* Match other buttons */
+  height: 38px; /* Match other buttons */
+  padding: 0; /* Keep logo large */
+  border-radius: 12px;
+  transition: var(--transition-smooth);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: -13px; /* Match vertical alignment */
+  margin-right: 10px;
+}
+
+.logo-button img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  position: relative;
+  top: 18%;
+}
+
+.logo-button:hover {
+  transform: scale(1.1);
+  filter: brightness(1.2);
+}
+
+.spinner-small {
+  width: 24px;
+  height: 24px;
+  border: 3px solid var(--border-color);
+  border-top-color: var(--google-blue);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+/* NEW: Centered overlay for status messages */
+.status-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(17, 24, 39, 0.6);
+  backdrop-filter: blur(2px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 61; /* Higher than captions */
+  pointer-events: none; /* Allow clicks to pass through to the video player */
+}
+
+.no-captions-popup, .initializing-popup, .initialization-success-popup {
+  color: var(--text-color-primary);
+  background-color: var(--bg-color-medium-dark);
+  padding: 20px 30px;
+  border-radius: 12px;
+  font-size: 1.8rem; /* Larger font */
+  font-family: "YouTube Noto", Roboto, Arial, Helvetica, sans-serif;
+  box-shadow: 0 4px 15px var(--shadow-color);
+  pointer-events: auto; /* Make the popup itself block clicks */
+  white-space: nowrap;
+}
+
+.no-captions-popup {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.no-captions-popup, .initialization-success-popup {
+  position: relative;
+  padding-right: 50px; /* Space for the close button */
+}
+
+.initialization-success-popup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding-top: 25px;
+}
+
+.initializing-popup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* NEW: Close button for status popups */
+.status-close-button {
+  position: absolute;
+  top: 5px;
+  right: 8px;
+  background: none;
+  border: none;
+  color: var(--text-color-secondary);
+  font-size: 2.5rem;
+  cursor: pointer;
+  line-height: 1;
+  padding: 5px;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.status-close-button:hover {
+  color: var(--text-color-primary);
+  transform: scale(1.1);
+}
+
+
+/* NEW: Animated success checkmark styles */
+.success-checkmark-container {
+  width: 50px;
+  height: 50px;
+  margin-bottom: 10px;
+}
+
+.success-checkmark {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: block;
+  stroke-width: 3;
+  stroke: var(--google-green);
+  stroke-miterlimit: 10;
+  box-shadow: inset 0px 0px 0px var(--google-green);
+  animation: fill-success .4s ease-in-out .4s forwards, scale-success .3s ease-in-out .9s both;
+}
+
+.success-checkmark__circle {
+  stroke-dasharray: 166;
+  stroke-dashoffset: 166;
+  stroke-width: 3;
+  stroke-miterlimit: 10;
+  stroke: var(--google-green);
+  fill: none;
+  animation: stroke-success .6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+}
+
+.success-checkmark__check {
+  transform-origin: 50% 50%;
+  stroke-dasharray: 48;
+  stroke-dashoffset: 48;
+  animation: stroke-success .3s cubic-bezier(0.65, 0, 0.45, 1) .8s forwards;
+}
+
+@keyframes stroke-success {
+  100% { stroke-dashoffset: 0; }
+}
+@keyframes scale-success {
+  0%, 100% { transform: none; }
+  50% { transform: scale3d(1.1, 1.1, 1); }
+}
+@keyframes fill-success {
+  100% {
+    box-shadow: inset 0px 0px 0px 30px var(--google-green);
+    stroke: #fff; /* Make checkmark white when background fills */
+  }
+}
+
+/* --- NEW: Animated error cross styles --- */
+.error-cross-container {
+  width: 50px;
+  height: 50px;
+}
+
+.error-cross {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: block;
+  stroke-width: 3;
+  stroke: var(--google-red);
+  stroke-miterlimit: 10;
+  box-shadow: inset 0px 0px 0px var(--google-red);
+  animation: fill-error .4s ease-in-out .4s forwards, scale-error .3s ease-in-out .9s both;
+}
+
+.error-cross__circle {
+  stroke-dasharray: 166;
+  stroke-dashoffset: 166;
+  stroke-width: 3;
+  stroke-miterlimit: 10;
+  stroke: var(--google-red);
+  fill: none;
+  animation: stroke-error .6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+}
+
+.error-cross__line1, .error-cross__line2 {
+  transform-origin: 50% 50%;
+  stroke-dasharray: 48;
+  stroke-dashoffset: 48;
+}
+.error-cross__line1 {
+  animation: stroke-error .3s cubic-bezier(0.65, 0, 0.45, 1) .8s forwards;
+}
+.error-cross__line2 {
+  animation: stroke-error .3s cubic-bezier(0.65, 0, 0.45, 1) 1s forwards;
+}
+
+@keyframes stroke-error {
+  100% { stroke-dashoffset: 0; }
+}
+@keyframes scale-error {
+  0%, 100% { transform: none; }
+  50% { transform: scale3d(1.1, 1.1, 1); }
+}
+@keyframes fill-error {
+  100% {
+    box-shadow: inset 0px 0px 0px 30px var(--google-red);
+    stroke: #fff;
+  }
+}

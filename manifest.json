@@ -1,0 +1,46 @@
+{
+  "manifest_version": 3,
+  "name": "Funlingo",
+  "version": "1.0.0",
+  "description": "Logs YouTube video captions to the console.",
+  "permissions": [
+    "tabs",
+    "storage"
+  ],
+  "icons": {
+    "16": "logo.png",
+    "48": "logo.png",
+    "128": "logo.png"
+  },
+  "host_permissions": [
+    "*://*.youtube.com/*",
+    "*://*.netflix.com/*",
+    "https://translate.googleapis.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Funlingo",
+    "default_icon": {
+      "16": "logo.png",
+      "32": "logo.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://*.youtube.com/watch*"],
+      "js": ["contentscript.js"]
+    },
+    {
+      "matches": ["*://*.netflix.com/watch*"],
+      "js": ["netflix_contentscript.js"]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [ "injected.js", "netflix_injected.js", "logo.png" ],
+      "matches": [ "*://*.youtube.com/*", "*://*.netflix.com/*" ]
+    }
+  ]
+}
